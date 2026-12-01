@@ -1,0 +1,46 @@
+:root{
+  --bg:#EEF0EA; --card:#FBFBF8; --ink:#1E2B28; --muted:#5E6B66; --line:#D5DAD2;
+  --plum:#6E2F55; --plum-soft:#EADBE3; --moss:#4F6F52; --moss-soft:#DCE6D9;
+  --amber:#B7791F; --amber-soft:#F4E6CC; --red:#A8322D; --red-soft:#F3DAD7;
+  --skin:#E6A989; --skin-far:#C98E73; --hair:#D9B56E; --hair-deep:#BF9550; --suit:#5D7F86; --suit-far:#7F9DA3;
+  --focus:#6E2F55; --prop:#C9CFC6; --prop-ink:#9AA39A; --ball:#B9C9D6;
+  --r-lg:22px; --r-md:14px; --r-sm:10px;
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  --sans: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#141A19; --card:#1D2523; --ink:#ECEFEA; --muted:#A3ADA8; --line:#2E3836;
+    --plum:#D59BBC; --plum-soft:#3A2632; --moss:#9CC09E; --moss-soft:#22302A; --amber:#E2B45F; --amber-soft:#3A3020; --red:#EE8A82; --red-soft:#3D2423;
+    --skin:#D99B7D; --skin-far:#A97660; --hair:#CDA862; --hair-deep:#A9844A; --suit:#7FA5AC; --suit-far:#55767C; --prop:#38423F; --prop-ink:#4B5652; --ball:#3E5463; --focus:#E7A6CB;
+    color-scheme: dark; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+/* Figur */
+.fig{width:100%;height:auto;display:block}
+.fig .floor{stroke:var(--line);stroke-width:2}
+.fig line,.fig path.torso{stroke-linecap:round;stroke-linejoin:round}
+.fig .near .limb{stroke:var(--skin)}
+.fig .far .limb{stroke:var(--skin-far)}
+.fig .far .limb-fill{fill:var(--skin-far)}
+.fig .near .limb-fill{fill:var(--skin)}
+.fig .torso{stroke:var(--suit)}
+.fig .torso-fill{fill:var(--suit)}
+.fig .belly{fill:var(--suit)}
+.fig .head{fill:var(--skin)}
+.fig .hair{fill:var(--hair)}
+.fig .focus{stroke:var(--focus);opacity:.55}
+.fig .focus-fill{fill:var(--focus);opacity:.5}
+.fig .prop-mat{fill:var(--plum-soft)}
+.fig .prop-ball{fill:var(--ball)}
+.fig .prop-ball-line{stroke:rgba(255,255,255,.35);stroke-width:2}
+.fig .prop-wall{fill:var(--prop)}
+.fig .prop-chair rect{fill:var(--prop-ink)}
+.fig .prop-weight{fill:#4A4F4D}
+.fig .pf-zone{fill:var(--plum);opacity:.10}
+.fig .pf-arc{stroke:var(--plum);stroke-width:3.6;stroke-linecap:round}
+.fig .pf-arrow{stroke:var(--plum);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fig .pf-arrow.soft{stroke:var(--moss)}
+.fig .hair-lock{stroke:var(--hair);stroke-linecap:round}
+.fig .hair-lock.deep{stroke:var(--hair-deep);opacity:.55}
