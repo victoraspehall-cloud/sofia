@@ -90,7 +90,8 @@
   function cloudRow() {
     if (cloud.state === 'off') return '';
     const st = cloud.state;
-    const last = cloud.last ? `Senast synkad ${String(cloud.last.getHours()).padStart(2, '0')}:${String(cloud.last.getMinutes()).padStart(2, '0')}` : '';
+    const stale = S.lastSync && Date.now() - S.lastSync > 3 * DAY ? `Inte synkad sedan ${nice(new Date(S.lastSync))}` : '';
+    const last = stale ? stale : cloud.last ? `Senast synkad ${String(cloud.last.getHours()).padStart(2, '0')}:${String(cloud.last.getMinutes()).padStart(2, '0')}` : '';
     const line = st === 'signedIn' || st === 'syncing' ? `Inloggad som ${esc(cloud.email || '')}<br><span class="meta">${st === 'syncing' ? 'Synkar…' : last || 'Sparas automatiskt'}</span>`
       : st === 'error' ? `Inloggad som ${esc(cloud.email || '')}<br><span class="meta">${esc(cloud.message || '')}</span>`
       : st === 'needPassword' ? `Inloggad som ${esc(cloud.email || '')}<br><span class="meta">Skriv lösenordet en gång för att låsa upp synken.</span>`
@@ -103,7 +104,7 @@
   }
   function setCloudState(m) {
     // nytt sammanslaget tillstånd från molnet: spara utan att röra tidsstämplarna
-    S = Object.assign(S, m);
+    S = Object.assign(S, m); S.lastSync = Date.now();
     SYNCED.forEach((k) => { snap[k] = JSON.stringify(S[k]); });
     store.save(S);
     if (!P && sheet.hidden && ['idag', 'logg', 'program'].includes(document.body.dataset.route)) render();
@@ -137,7 +138,8 @@
           else if (mode === 'unlock') await syncMod.unlock(pw);
           else if (locked) await syncMod.resetCloud(pw);
           closeSheet(); toast(mode === 'signup' ? 'Kontot är skapat. Allt sparas nu automatiskt.' : 'Klart. Allt sparas nu automatiskt.');
-          if (location.hash.includes('start') && S.due) go('#/idag'); else render();
+          if (location.hash.includes('konto')) go(S.due ? '#/idag' : '#/start');
+          else if (location.hash.includes('start') && S.due) go('#/idag'); else render();
         } catch (ex) {
           btn.disabled = false; btn.textContent = locked ? 'Börja om i molnet' : titles[mode];
           if (ex.message === 'LOCKED') { openCloudSheet('locked'); return; }
@@ -160,9 +162,9 @@
       m.init({
         getState: () => S,
         setState: setCloudState,
-        onStatus: (st, x) => { const prev = cloud.state; cloud = Object.assign({}, cloud, x, { state: st }); if (st !== 'syncing' && (prev !== st || st === 'signedIn') && !P && sheet.hidden && ['idag', 'logg', 'start'].includes(document.body.dataset.route)) render(); },
+        onStatus: (st, x) => { if (st === 'signedIn' && x.uid && S.cloudUid !== x.uid) { S.cloudUid = x.uid; store.save(S); } const prev = cloud.state; cloud = Object.assign({}, cloud, x, { state: st }); if (st !== 'syncing' && (prev !== st || st === 'signedIn') && !P && sheet.hidden && ['idag', 'logg', 'start'].includes(document.body.dataset.route)) render(); },
       });
-    }).catch(() => { cloud.state = 'offline'; });
+    }).catch(() => { cloud.state = 'offline'; if (location.hash.includes('konto')) render(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && syncMod && cloud.state === 'signedIn') syncMod.sync(); });
   }
 
@@ -262,9 +264,12 @@
     clearFigures();
     const h = location.hash.replace(/^#\/?/, '') || 'idag';
     const [name, arg] = h.split('/');
-    if (!S.due && name !== 'start') { location.replace('#/start'); return; }
+    const cloudOn = !!(window.BARA_FIREBASE && window.BARA_FIREBASE.apiKey);
+    // Konto först: krävs en gång. Styrs av en lokal markering, aldrig av nätet, så att hon inte kan låsas ute.
+    if (cloudOn && !S.cloudUid && !S.skipAccount && !S.due && S.log.length === 0 && name !== 'konto') { location.replace('#/konto'); return; }
+    if (!S.due && name !== 'start' && name !== 'konto') { location.replace('#/start'); return; }
     const r = routes[name] || routes.idag;
-    document.body.dataset.route = name;
+    document.body.dataset.route = name === 'konto' ? 'start' : name;
     document.querySelectorAll('#tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === name || (name === 'pass' && a.dataset.tab === 'program') || (name === 'ovning' && a.dataset.tab === 'program') || ((name === 'artikel' || name === 'quiz') && a.dataset.tab === 'kunskap')));
     view.innerHTML = r(arg);
     view.scrollTop = 0; window.scrollTo(0, 0);
@@ -272,6 +277,25 @@
     const after = r.after; if (after) after(arg);
   }
   window.addEventListener('hashchange', render);
+
+  /* Konto: första steget */
+  routes.konto = () => {
+    const off = cloud.state === 'offline';
+    return `<section class="start">
+      <div class="start-fig" data-fig="andning"></div>
+      <h1 class="display">Hej Sofia</h1>
+      <p class="lead">Börja med att skapa ett konto. Då sparas allt du gör automatiskt och krypterat, och du kan byta telefon utan att något försvinner.</p>
+      ${!(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches) ? `<div class="card soft home-tip"><h2 class="h4">Först: lägg appen på hemskärmen</h2><p class="body">Tryck på dela-knappen i Safari och välj Lägg till på hemskärmen. Öppna sedan appen därifrån.</p></div>` : ''}
+      ${off ? `<div class="card soft warnishq"><h2 class="h4">Ingen kontakt med nätet</h2><p class="body">Kontot skapas när du har internet. Du kan börja ändå, så sparas allt i molnet när kontot finns.</p><div class="row btns"><button class="btn small" id="retryCloud">Försök igen</button><button class="link" id="skipAccount">Börja utan nät</button></div></div>` : ''}
+      <button class="btn primary big" data-cloud="signup">Skapa konto</button>
+      <p class="start-login center">Har du redan ett konto? <button class="link" data-cloud="signin">Logga in</button></p>
+      <p class="fine">${esc(CLOUD_TEXT)}</p>
+    </section>`;
+  };
+  routes.konto.after = () => {
+    const r = $('#retryCloud'); if (r) r.onclick = () => location.reload();
+    const sk = $('#skipAccount'); if (sk) sk.onclick = () => { S.skipAccount = true; persist(); go('#/start'); };
+  };
 
   /* Start: sätt beräknat förlossningsdatum */
   routes.start = () => {
@@ -363,7 +387,7 @@
         <button class="chip" data-v="bra">Pigg</button><button class="chip" data-v="okej">Okej</button><button class="chip" data-v="låg">Trött eller illamående</button>
       </div>
     </section>` : `<p class="ck-done">${tiredMode ? 'Trött dag: kortare pass idag. Vila räknas också.' : 'Du kände dig ' + (ck.energy === 'bra' ? 'pigg' : 'okej') + ' idag.'} <button class="link" id="ckReset">Ändra</button></p>`}
-    ${cloud.state === 'signedOut' && !S.cloudCardClosed ? `<section class="card soft cloud-card"><h2 class="h4">Spara automatiskt i molnet</h2><p class="body">Skapa ett konto en gång, så sparas allt du loggar automatiskt och krypterat. Byter du telefon loggar du bara in.</p><div class="row btns"><button class="btn small primary" data-cloud="signup">Skapa konto</button><button class="link" id="cloudClose">Inte nu</button></div></section>` : ''}
+    ${cloud.state === 'signedOut' && !S.cloudUid ? `<section class="card soft cloud-card"><h2 class="h4">Skapa ditt konto</h2><p class="body">Då sparas allt du loggar automatiskt och krypterat, och inget försvinner om du byter telefon.</p><div class="row btns"><button class="btn small primary" data-cloud="signup">Skapa konto</button><button class="link" data-cloud="signin">Logga in</button></div></section>` : ''}
     <section class="today">
       <h2 class="h2">Idag</h2>
       ${sessIds.map((id) => sessionCard(id, tri)).join('')}

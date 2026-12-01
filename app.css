@@ -325,3 +325,6 @@ ul.mini{font-size:14px;color:var(--muted);padding-left:18px;margin:8px 0}
 .form .link{display:block;margin:14px auto 0}
 .start-login{margin:0 0 12px;color:var(--muted);font-size:15px}
 .cloud-card{background:var(--plum-soft)}
+
+.center{text-align:center}
+.start .btn.big{margin-top:6px}
