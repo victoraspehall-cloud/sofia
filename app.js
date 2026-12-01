@@ -1,4 +1,4 @@
-/* Bära: Sofias träningsapp. Ingen server, all data sparas i telefonen. */
+/* Sofias träningsapp. Ingen server, all data sparas i telefonen. */
 (function () {
   'use strict';
   const D = window.DATA;
@@ -597,7 +597,7 @@
     weekPlan().forEach((d, i) => {
       if (!d.sessions.some((id) => D.sessions[id].kind === 'styrka')) return;
       const day = new Date(mon.getTime() + i * DAY); if (day < today0()) day.setDate(day.getDate() + 7);
-      ev.push(['Träningspass i Bära', stamp(day, 18), `FREQ=WEEKLY;BYDAY=${byday[i]}${until ? ';UNTIL=' + until : ''}`]);
+      ev.push(['Träningspass', stamp(day, 18), `FREQ=WEEKLY;BYDAY=${byday[i]}${until ? ';UNTIL=' + until : ''}`]);
     });
     ev.push(['Bäckenbotten, 5 minuter', stamp(today0(), 8), `FREQ=DAILY${until ? ';UNTIL=' + until : ''}`]);
     ev.push(['Bäckenbotten, 5 minuter', stamp(today0(), 20), `FREQ=DAILY${until ? ';UNTIL=' + until : ''}`]);

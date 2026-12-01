@@ -1,4 +1,4 @@
-/* Molnsynk för Bära: Firebase Auth (e-post och lösenord) + Firestore i EU.
+/* Molnsynk för Sofias träningsapp: Firebase Auth (e-post och lösenord) + Firestore i EU.
    All data krypteras i telefonen innan den skickas. Nyckeln (datanyckeln) är slumpad och låses
    med en nyckel som räknas fram ur Sofias lösenord. I molnet finns bara krypterad text.
    Laddas med import() först när det behövs, så att appen alltid startar även utan nät. */
