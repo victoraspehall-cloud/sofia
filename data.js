@@ -24,7 +24,7 @@ window.DATA = {
 
   /* ---------- Dagens fakta (roteras per dag) ---------- */
   facts: [
-    'Bäckenbottenträning tidigt i graviditeten minskar risken för läckage sent i graviditeten med ungefär sex av tio.',
+    'Gravida som tränar bäckenbotten innan de läcker får ungefär 60 % mindre risk att läcka sent i graviditeten.',
     'Prattestet: kan du prata men inte sjunga ligger du rätt.',
     'Varma omslag mot mellangården under krystskedet halverar ungefär risken för de allvarligaste bristningarna.',
     'Gravida som tränar behöver mer sällan sugklocka eller tång när barnet föds.',
@@ -208,7 +208,7 @@ window.DATA = {
       steps: ['Sitt bekvämt och andas som vanligt.', 'Knip uppåt och inåt, som om du håller tillbaka både en fis och kiss samtidigt, och håll 5 sekunder.', 'Släpp helt och vila lika länge.'],
       cue: 'Magen, sätet och låren är avslappnade. Trycker det nedåt kniper du åt fel håll.',
       avoid: 'Gör det ont i bäckenbotten när du kniper: sluta och prata med barnmorskan. Öva inte genom att avbryta när du kissar.',
-      why: 'Fram till vecka 20: lär dig hitta rätt knip och släppa helt. Bäckenbottenträning från tidigt i graviditeten minskar risken för urinläckage sent i graviditeten med ungefär sex av tio.',
+      why: 'Fram till vecka 20: lär dig hitta rätt knip och släppa helt. Gravida som tränar bäckenbotten innan de läcker får ungefär 60 % mindre risk att läcka sent i graviditeten.',
       triNote: 'Från vecka 20 byts den här mot ett tuffare upplägg: knip i 6 till 8 sekunder med tre snabba knip i slutet.',
       rhythm: { period: 11, marks: [[1, 'Knip och håll'], [6, 'Släpp och vila']] },
     },
@@ -418,10 +418,10 @@ window.DATA = {
         },
         {
           id: 'backenbotten', cta: 'backenbotten', verdict: 'ja', title: 'Bäckenbottenträning: börja nu',
-          summary: 'Minskar risken för läckage med ungefär sex av tio om du börjar tidigt. Gör inte bäckenbotten för stram inför förlossningen.',
+          summary: 'Minskar risken för läckage sent i graviditeten med ungefär 60 % för den som börjar innan hon läcker. Gör inte bäckenbotten för stram inför förlossningen.',
           body: [
             { fact: '62 %', label: 'lägre risk för urinläckage sent i graviditeten för den som börjar träna tidigt, innan hon läcker' },
-            'Effekten är bäst belagd för den som börjar tidigt i graviditeten och inte läcker än. Läcker du redan: ta upp det med barnmorskan. För den gruppen har knipträning under graviditeten inte visat effekt i studierna.',
+            'Effekten är bäst belagd för den som inte läcker när hon börjar. De flesta studier startade runt vecka 18 till 20, så det är inte visat att en ännu tidigare start ger extra effekt, men det skadar inte. Läcker du redan: ta upp det med barnmorskan. För den gruppen har knipträning under graviditeten inte visat effekt i studierna.',
             { h: 'Myten om "för stram"' },
             'En vanlig oro är att knip gör bäckenbotten för stark och förlänger krystskedet. Det stämmer inte. Bland dem som tränade knip fick färre ett krystskede längre än en timme, 21 % mot 34 %. Hos nästan 19 000 förstföderskor fanns ingen ökad risk för bristningar, klipp, sugklocka eller akut kejsarsnitt.',
             'Det kan också ge ett krystskede som är 10 till 20 minuter kortare och färre allvarliga bristningar, men det är inte säkert.',
@@ -437,7 +437,7 @@ window.DATA = {
           summary: 'Den enda förberedelse som visat färre skador som behöver sys, främst färre klipp. Effekten är måttlig och gäller förstföderskor.',
           body: [
             { fact: '1 av 15', label: 'förstföderskor som masserar slipper en skada som behöver sys, oftast ett klipp' },
-            'Effekten kommer främst från färre klipp. Bristningar av grad 3 och 4, de allvarligaste, blev inte färre. Smärtan i mellangården tre månader efter förlossningen var mindre hos omföderskor.',
+            'Effekten kommer främst från färre klipp. Bristningar blev inte färre, varken de lindriga eller de allvarligaste. Klipp är ovanligt i Sverige, så nyttan är troligen mindre här än i studierna. Smärtan i mellangården tre månader efter förlossningen var mindre hos omföderskor.',
             'Högst en och en halv gång i veckan gav 16 % färre skador. Oftare än tre och en halv gång i veckan gav ingen effekt, så mer är inte bättre.',
             { h: 'Så gör du' },
             { list: ['Börja i vecka 34. Appen påminner dig.', 'En gång i veckan räcker. Högst en och en halv gång i veckan gav bäst effekt i studierna.', 'Tvätta händerna, korta naglar. Använd en neutral olja, till exempel mandel- eller olivolja.', 'Halvsittande med kuddar bakom ryggen, eller i badet.', 'För in en eller två tummar 3 till 5 centimeter och tryck nedåt mot ändtarmen och ut åt sidorna tills det spänner eller svider lite.', 'Håll trycket en till två minuter och andas lugnt. Gör sedan en U-formad rörelse längs nedre delen, fram och tillbaka.', 'Högst 5 minuter. Partnern kan göra det om du vill.', 'Knip och släpp några gånger under massagen, så känner du skillnaden.', 'Avstå vid blödning, vattenavgång, svampinfektion, herpesutbrott, lågt liggande moderkaka eller förkortad livmodertapp.'] },
@@ -497,7 +497,7 @@ window.DATA = {
           { h: 'Ryggläge' },
           'De svenska riktlinjerna säger inga styrkeövningar på rygg efter vecka 16. Andra länder säger allt från vecka 13 till att det bara gäller om du mår dåligt av det. Forskningen är osäker, så appen följer det svenska rådet och byter automatiskt. Att ligga kort på rygg mellan övningar är inte farligt, men byt ställning direkt om du blir yr eller illamående.',
         ], src: ['fyss', 'acog804', 'mottola2019', 'ravanelli2019', 'vard1177'] },
-        { id: 'diastas', verdict: 'info', title: 'Magmuskeldelning', summary: 'Normalt och vanligt. Crunches byts mot övningar på alla fyra, i sidoläge och stående.', body: ['En tredjedel har magmuskeldelning i vecka 21, och i en studie hade alla förstföderskor det i vecka 35. Träning under graviditeten kan minska förekomsten, men de studierna håller låg kvalitet. Inga studier visar att magövningar orsakar den.', 'Appen innehåller därför inga crunches eller situps. Ser du en kam eller utbuktning längs magens mitt under en övning: byt övning. Tunga lyft många gånger i veckan har ett samband med delning.'], src: ['sperstad2016', 'mota2015', 'benjamin2014'] },
+        { id: 'diastas', verdict: 'info', title: 'Magmuskeldelning', summary: 'Normalt och vanligt. Crunches byts mot övningar på alla fyra, i sidoläge och stående.', body: ['En tredjedel har magmuskeldelning i vecka 21, och i en studie hade alla förstföderskor det i vecka 35. Träning under graviditeten kan minska förekomsten, men de studierna håller låg kvalitet. Inga studier visar att magövningar orsakar den.', 'Appen innehåller ändå inga crunches eller situps, eftersom de görs liggande på rygg och de svenska riktlinjerna avråder från styrkeövningar på rygg efter vecka 16. Innan dess går vanlig magträning bra. Ser du en kam eller utbuktning längs magens mitt under en övning: byt övning. Tunga lyft många gånger i veckan har ett samband med delning.'], src: ['sperstad2016', 'mota2015', 'benjamin2014'] },
         { id: 'foglossning', verdict: 'info', title: 'Foglossning, bäckensmärta och löpning', summary: 'Ont i bäckenet: undvik att stå på ett ben och breda ställningar. Läckage när du springer: byt till promenad.', body: [
           'Foglossning, smärta framtill vid blygdbenet eller baktill vid bäckenet, är vanligt. Träning minskar inte risken att få det, men gör det mindre ont.',
           { list: ['Undvik övningar där du står på ett ben eller kliver isär: byt utfallssteg mot knäböj mot stol.', 'Undvik breda ställningar: stanna högre upp i djup knäböj med stöd och hoppa över höftböjarstretchen om den gör ont.', 'Bröstsim kan göra ont i bäckenet.', 'Uttalad smärta i bäckenet är ett varningstecken: sluta och kontakta barnmorskan.'] },
