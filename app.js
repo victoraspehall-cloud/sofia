@@ -114,11 +114,11 @@
     const locked = mode === 'locked';
     openSheet(`<button class="icon-btn sheet-x" data-close aria-label="Stäng">${icon('close')}</button>
       <h2 class="display-s">${titles[mode]}</h2>
-      <p class="body">${locked ? 'Molnkopian är låst med ditt gamla lösenord, och den här telefonen har inte nyckeln. Du kan börja om i molnet med det som finns i telefonen nu. Det som bara fanns i molnet går då inte att öppna.' : mode === 'unlock' ? 'Skriv ditt lösenord för att låsa upp synken i den här telefonen. Det behövs bara en gång.' : esc(CLOUD_TEXT)}</p>
+      <p class="body">${locked ? 'Kontot är låst med ditt gamla lösenord. Du kan börja om med det som finns i appen nu.' : mode === 'unlock' ? 'Skriv ditt lösenord en gång för att fortsätta.' : mode === 'signup' ? 'Välj din e-post och ett lösenord.' : 'Logga in med din e-post och ditt lösenord.'}</p>
       <form id="cloudForm" class="form">
         ${mode === 'unlock' || locked ? `<input type="email" name="username" autocomplete="username" value="${esc(cloud.email || '')}" hidden readonly>` : `<label for="cEmail">E-post</label><input id="cEmail" name="username" type="email" autocomplete="username" required value="${esc(cloud.email || '')}">`}
         <label for="cPw">Lösenord</label><input id="cPw" type="password" autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}" minlength="8" required>
-        ${mode === 'signup' ? '<p class="hint">Minst 8 tecken. Välj ett du kommer ihåg: lösenordet är också nyckeln till din data.</p>' : ''}
+        ${mode === 'signup' ? '<p class="hint">Minst 8 tecken.</p>' : ''}
         <p class="form-err" id="cErr" hidden></p>
         <button class="btn primary" type="submit">${locked ? 'Börja om i molnet' : titles[mode]}</button>
         ${mode === 'signin' ? '<button type="button" class="link" id="cForgot">Glömt lösenordet?</button>' : ''}
@@ -399,7 +399,7 @@
         <button class="chip" data-v="bra">Pigg</button><button class="chip" data-v="okej">Okej</button><button class="chip" data-v="låg">Trött eller illamående</button>
       </div>
     </section>` : `<p class="ck-done">${tiredMode ? 'Trött dag: kortare pass idag. Vila räknas också.' : 'Du kände dig ' + (ck.energy === 'bra' ? 'pigg' : 'okej') + ' idag.'} <button class="link" id="ckReset">Ändra</button></p>`}
-    ${cloud.state === 'signedOut' && !S.cloudUid ? `<section class="card soft cloud-card"><h2 class="h4">Skapa ditt konto</h2><p class="body">Då sparas allt du loggar automatiskt och krypterat, och inget försvinner om du byter telefon.</p><div class="row btns"><button class="btn small primary" data-cloud="signup">Skapa konto</button><button class="link" data-cloud="signin">Logga in</button></div></section>` : ''}
+    ${cloud.state === 'signedOut' && !S.cloudUid ? `<section class="card soft cloud-card"><h2 class="h4">Skapa ditt konto</h2><p class="body">Då sparas allt du loggar automatiskt.</p><div class="row btns"><button class="btn small primary" data-cloud="signup">Skapa konto</button><button class="link" data-cloud="signin">Logga in</button></div></section>` : ''}
     <section class="today">
       <h2 class="h2">Idag</h2>
       ${sessIds.map((id) => sessionCard(id, tri)).join('')}
