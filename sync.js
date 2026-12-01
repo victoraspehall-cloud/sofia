@@ -44,7 +44,8 @@ async function open(doc) { return JSON.parse(dec.decode(await crypto.subtle.decr
 /* ---------- Firebase ---------- */
 async function load() {
   if (fb) return fb;
-  const [a, au, fs] = await Promise.all([import(`${FB}/firebase-app.js`), import(`${FB}/firebase-auth.js`), import(`${FB}/firebase-firestore.js`)]);
+  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000));
+  const [a, au, fs] = await Promise.race([Promise.all([import(`${FB}/firebase-app.js`), import(`${FB}/firebase-auth.js`), import(`${FB}/firebase-firestore.js`)]), timeout]);
   fb = { ...a, ...au, ...fs };
   app = fb.initializeApp(window.BARA_FIREBASE);
   auth = fb.getAuth(app);
@@ -84,7 +85,7 @@ export async function init(callbacks) {
 }
 
 export async function signUp(email, password) {
-  await load();
+  try { await load(); } catch (e) { throw new Error('Ingen kontakt med nätet. Försök igen när du har täckning.'); }
   if (password.length < 8) throw new Error('Lösenordet måste vara minst 8 tecken.');
   try {
     const c = await fb.createUserWithEmailAndPassword(auth, email, password);
@@ -96,15 +97,17 @@ export async function signUp(email, password) {
     await keyPut('dek-' + user.uid, dek); await keyPut('kid-' + user.uid, kid);
     status('signedIn', { email: user.email, uid: user.uid });
     await sync();
+    return user.uid;
   } catch (e) { throw new Error(e.message && !e.code ? e.message : svError(e)); }
 }
 
 export async function signIn(email, password) {
-  await load();
+  try { await load(); } catch (e) { throw new Error('Ingen kontakt med nätet. Försök igen när du har täckning.'); }
   try {
     const c = await fb.signInWithEmailAndPassword(auth, email, password);
     user = c.user;
     await unlock(password);
+    return user.uid;
   } catch (e) { throw new Error(e.message && !e.code ? e.message : svError(e)); }
 }
 
@@ -127,7 +130,8 @@ export async function unlock(password) {
       const local = await keyGet('dek-' + user.uid);
       if (!local) throw new Error('LOCKED');
       dek = local;
-      await sync();
+      const synced = await sync();
+      if (!synced) throw new Error('Det gick inte att hämta datan från molnet just nu. Försök igen när du har bra täckning, så försvinner inget.');
       await resetCloud(password);
       return;
     }
@@ -146,6 +150,8 @@ export async function resetCloud(password) {
   if (oldMeta.exists()) {
     await fb.setDoc(fb.doc(fb.collection(db, 'users', user.uid, 'archive')), { meta: oldMeta.data(), state: oldState.exists() ? oldState.data() : null, at: fb.serverTimestamp() });
   }
+  const prevKey = await keyGet('dek-' + user.uid), prevKid = await keyGet('kid-' + user.uid);
+  if (prevKey) await keyPut('dek-old-' + (prevKid || Date.now()), prevKey);
   const raw = crypto.getRandomValues(new Uint8Array(32));
   const meta = await wrapDek(raw.buffer, password); kid = meta.kid;
   await fb.setDoc(metaRef(), meta);
@@ -156,7 +162,7 @@ export async function resetCloud(password) {
   await sync();
 }
 
-export async function sendReset(email) { await load(); try { await fb.sendPasswordResetEmail(auth, email); } catch (e) { throw new Error(svError(e)); } }
+export async function sendReset(email) { try { await load(); } catch (e) { throw new Error('Ingen kontakt med nätet. Försök igen när du har täckning.'); } try { await fb.sendPasswordResetEmail(auth, email); } catch (e) { throw new Error(svError(e)); } }
 
 export async function signOut() { if (!auth) return; const uid = user && user.uid; await fb.signOut(auth); if (uid) await keyDel('dek-' + uid); dek = null; status('signedOut'); }
 
@@ -164,6 +170,7 @@ export async function signOut() { if (!auth) return; const uid = user && user.ui
 export async function sync() {
   if (!user || !dek) return;
   if (busy) { again = true; return busy; }
+  let ok = false;
   busy = (async () => {
     status('syncing', { email: user.email });
     try {
@@ -178,11 +185,13 @@ export async function sync() {
         return out;
       });
       cb.setState(merged);
+      ok = true;
       pruneVersions().catch(() => {});
       status('signedIn', { email: user.email, uid: user.uid, last: new Date() });
     } catch (e) {
       status('error', { email: user && user.email, message: (e && e.code && e.code.includes('unavailable')) ? 'Ingen kontakt med nätet, synkar när du har täckning.' : 'Synken misslyckades, försöker igen nästa gång.' });
     } finally { busy = null; if (again) { again = false; sync(); } }
+    return ok;
   })();
   return busy;
 }

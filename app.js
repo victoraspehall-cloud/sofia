@@ -132,9 +132,12 @@
         const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Vänta…';
         const pw = $('#cPw').value, em = $('#cEmail') ? $('#cEmail').value.trim() : '';
         try {
-          if (!syncMod) syncMod = await import('./sync.js?v=' + APPV);
-          if (mode === 'signup') await syncMod.signUp(em, pw);
-          else if (mode === 'signin') await syncMod.signIn(em, pw);
+          if (!syncMod) { await startCloud(true); }
+          if (!syncMod) throw new Error('Ingen kontakt med nätet. Försök igen när du har täckning.');
+          let uid = null;
+          if (mode === 'signup') uid = await syncMod.signUp(em, pw);
+          else if (mode === 'signin') uid = await syncMod.signIn(em, pw);
+          if (uid) { S.cloudUid = uid; delete S._netFail; store.save(S); }
           else if (mode === 'unlock') await syncMod.unlock(pw);
           else if (locked) await syncMod.resetCloud(pw);
           closeSheet(); toast(mode === 'signup' ? 'Kontot är skapat. Allt sparas nu automatiskt.' : 'Klart. Allt sparas nu automatiskt.');
@@ -143,6 +146,7 @@
         } catch (ex) {
           btn.disabled = false; btn.textContent = locked ? 'Börja om i molnet' : titles[mode];
           if (ex.message === 'LOCKED') { openCloudSheet('locked'); return; }
+          if (/nätet|täckning/.test(ex.message || '') && location.hash.includes('konto')) { S._netFail = true; err(ex.message + ' Du kan också börja utan nät och skapa kontot senare.'); const sk = document.createElement('button'); sk.type = 'button'; sk.className = 'btn small'; sk.textContent = 'Börja utan nät'; sk.onclick = () => { S.skipAccount = true; persist(); closeSheet(); go('#/start'); }; $('#cErr').after(sk); return; }
           err(ex.message || 'Något gick fel. Försök igen.');
         }
       };
@@ -155,17 +159,25 @@
     openCloudSheet(m);
   });
   const APPV = (document.querySelector('script[src*="app.js"]') || { src: '' }).src.split('v=')[1] || '1';
-  function startCloud() {
-    if (!window.BARA_FIREBASE || !window.BARA_FIREBASE.apiKey) return;
-    import('./sync.js?v=' + APPV).then((m) => {
+  let cloudStarted = null;
+  function startCloud(wait) {
+    if (!window.BARA_FIREBASE || !window.BARA_FIREBASE.apiKey) return Promise.resolve();
+    if (cloudStarted) return cloudStarted;
+    cloudStarted = import('./sync.js?v=' + APPV).then((m) => {
       syncMod = m;
-      m.init({
+      return m.init({
         getState: () => S,
         setState: setCloudState,
         onStatus: (st, x) => { if (st === 'signedIn' && x.uid && S.cloudUid !== x.uid) { S.cloudUid = x.uid; store.save(S); } const prev = cloud.state; cloud = Object.assign({}, cloud, x, { state: st }); if (st !== 'syncing' && (prev !== st || st === 'signedIn') && !P && sheet.hidden && ['idag', 'logg', 'start'].includes(document.body.dataset.route)) render(); },
       });
-    }).catch(() => { cloud.state = 'offline'; if (location.hash.includes('konto')) render(); });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && syncMod && cloud.state === 'signedIn') syncMod.sync(); });
+    }).catch(() => { cloud.state = 'offline'; cloudStarted = null; if (location.hash.includes('konto')) render(); });
+    if (!startCloud.vis) {
+      startCloud.vis = true;
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && syncMod && cloud.state === 'signedIn') syncMod.sync(); });
+      window.addEventListener('online', () => { if (location.hash.includes('konto')) render(); });
+      window.addEventListener('offline', () => { if (location.hash.includes('konto')) render(); });
+    }
+    return cloudStarted;
   }
 
   /* ---------- Milstolpar ---------- */
@@ -280,7 +292,7 @@
 
   /* Konto: första steget */
   routes.konto = () => {
-    const off = cloud.state === 'offline';
+    const off = cloud.state === 'offline' || !navigator.onLine || !!S._netFail;
     return `<section class="start">
       <div class="start-fig" data-fig="andning"></div>
       <h1 class="display">Hej Sofia</h1>
