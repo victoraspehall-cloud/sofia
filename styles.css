@@ -9,12 +9,7 @@
   --sans: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#141A19; --card:#1D2523; --ink:#ECEFEA; --muted:#A3ADA8; --line:#2E3836;
-    --plum:#D59BBC; --plum-soft:#3A2632; --moss:#9CC09E; --moss-soft:#22302A; --amber:#E2B45F; --amber-soft:#3A3020; --red:#EE8A82; --red-soft:#3D2423;
-    --skin:#D99B7D; --skin-far:#A97660; --hair:#CDA862; --hair-deep:#A9844A; --suit:#7FA5AC; --suit-far:#55767C; --prop:#38423F; --prop-ink:#4B5652; --ball:#3E5463; --focus:#E7A6CB;
-    color-scheme: dark; }
-}
+
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
 /* Figur */

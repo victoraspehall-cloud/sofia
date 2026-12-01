@@ -296,12 +296,11 @@
     return `<section class="start">
       <div class="start-fig" data-fig="andning"></div>
       <h1 class="display">Hej Sofia</h1>
-      <p class="lead">Börja med att skapa ett konto. Då sparas allt du gör automatiskt och krypterat, och du kan byta telefon utan att något försvinner.</p>
+      <p class="lead">Din träning för graviditeten. Korta pass, tydliga övningar och det forskningen säger om förlossningen.</p>
       ${!(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches) ? `<div class="card soft home-tip"><h2 class="h4">Först: lägg appen på hemskärmen</h2><p class="body">Tryck på dela-knappen i Safari och välj Lägg till på hemskärmen. Öppna sedan appen därifrån.</p></div>` : ''}
       ${off ? `<div class="card soft warnishq"><h2 class="h4">Ingen kontakt med nätet</h2><p class="body">Kontot skapas när du har internet. Du kan börja ändå, så sparas allt i molnet när kontot finns.</p><div class="row btns"><button class="btn small" id="retryCloud">Försök igen</button><button class="link" id="skipAccount">Börja utan nät</button></div></div>` : ''}
       <button class="btn primary big" data-cloud="signup">Skapa konto</button>
-      <p class="start-login center">Har du redan ett konto? <button class="link" data-cloud="signin">Logga in</button></p>
-      <p class="fine">${esc(CLOUD_TEXT)}</p>
+      <p class="start-login center konto-login">Har du redan ett konto? <button class="link" data-cloud="signin">Logga in</button></p>
     </section>`;
   };
   routes.konto.after = () => {
@@ -316,7 +315,7 @@
     return `<section class="start">
       <div class="start-fig" data-fig="andning"></div>
       <h1 class="display">Hej Sofia</h1>
-      <p class="lead">Här är din träning för graviditeten: korta pass, tydliga övningar och det studierna faktiskt säger om förlossningen.</p>
+      <p class="lead">Några snabba frågor, så anpassas träningen efter dig.</p>
       ${!(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches) ? `<div class="card soft home-tip"><h2 class="h4">Först: lägg appen på hemskärmen</h2><p class="body">Tryck på dela-knappen i Safari och välj Lägg till på hemskärmen. Öppna sedan appen därifrån och fyll i det här. Det du sparar i Safari följer inte med till hemskärmen.</p></div>` : ''}
       ${cloud.state === 'signedOut' || cloud.state === 'needPassword' ? `<p class="start-login">Har du redan ett konto? <button class="link" data-cloud="signin">Logga in</button></p>` : ''}
       <form id="startForm" class="card form">
