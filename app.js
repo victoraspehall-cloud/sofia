@@ -86,7 +86,7 @@
   }
 
   /* ---------- Molnsynk ---------- */
-  const CLOUD_TEXT = 'Allt du loggar sparas automatiskt i molnet, så att du kan byta eller tappa telefonen utan att något försvinner. Det krypteras med ditt lösenord innan det lämnar telefonen, så ingen annan kan läsa det, varken Victor eller Google. Victor äger appens kod och varje ändring av den syns öppet. Din e-postadress sparas hos Google.';
+  const CLOUD_TEXT = 'Det du loggar sparas automatiskt i ditt konto. Allt krypteras i telefonen innan det sparas, så ingen annan kan läsa det. Din e-postadress sparas hos Google.';
   function cloudRow() {
     if (cloud.state === 'off') return '';
     const st = cloud.state;
@@ -301,6 +301,7 @@
       ${off ? `<div class="card soft warnishq"><h2 class="h4">Ingen kontakt med nätet</h2><p class="body">Kontot skapas när du har internet. Du kan börja ändå, så sparas allt i molnet när kontot finns.</p><div class="row btns"><button class="btn small" id="retryCloud">Försök igen</button><button class="link" id="skipAccount">Börja utan nät</button></div></div>` : ''}
       <button class="btn primary big" data-cloud="signup">Skapa konto</button>
       <p class="start-login center konto-login">Har du redan ett konto? <button class="link" data-cloud="signin">Logga in</button></p>
+      <p class="fine center">${esc(CLOUD_TEXT)}</p>
     </section>`;
   };
   routes.konto.after = () => {
