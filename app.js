@@ -294,7 +294,7 @@
   routes.konto = () => {
     const off = cloud.state === 'offline' || !navigator.onLine || !!S._netFail;
     return `<section class="start">
-      <div class="start-fig" data-fig="andning"></div>
+      <div class="start-fig" data-fig="bollvick"></div>
       <h1 class="display">Hej Sofia</h1>
       <p class="lead">Din träning för graviditeten. Korta pass, tydliga övningar och det forskningen säger om förlossningen.</p>
       ${!(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches) ? `<div class="card soft home-tip"><h2 class="h4">Först: lägg appen på hemskärmen</h2><p class="body">Tryck på dela-knappen i Safari och välj Lägg till på hemskärmen. Öppna sedan appen därifrån.</p></div>` : ''}
@@ -313,7 +313,7 @@
     const t = today0();
     const suggested = iso(new Date(t.getTime() + (280 - 49) * DAY));
     return `<section class="start">
-      <div class="start-fig" data-fig="andning"></div>
+      <div class="start-fig" data-fig="bollvick"></div>
       <h1 class="display">Hej Sofia</h1>
       <p class="lead">Några snabba frågor, så anpassas träningen efter dig.</p>
       ${!(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches) ? `<div class="card soft home-tip"><h2 class="h4">Först: lägg appen på hemskärmen</h2><p class="body">Tryck på dela-knappen i Safari och välj Lägg till på hemskärmen. Öppna sedan appen därifrån och fyll i det här. Det du sparar i Safari följer inte med till hemskärmen.</p></div>` : ''}
